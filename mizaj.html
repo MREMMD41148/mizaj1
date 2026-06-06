@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاسبه مزاج اختری</title>
+    <style>
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .star-box {
+            background: #fff9f5;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(80,30,10,0.08);
+            animation: fadeInUp 0.8s ease;
+            font-family: 'Tahoma', sans-serif;
+        }
+        .input-field {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e0cdcd;
+            border-radius: 14px;
+            font-size: 17px;
+            transition: 0.3s;
+            background: #fff;
+            box-sizing: border-box;
+        }
+        .input-field:focus {
+            border-color: #b03a3a;
+            box-shadow: 0 0 0 4px rgba(176,58,58,0.1);
+            outline: none;
+        }
+        .calc-btn {
+            background: #8b2e2e;
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 19px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(139,46,46,0.3);
+            display: block;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        .calc-btn:hover {
+            background: #a03d3d;
+            transform: translateY(-2px);
+        }
+        .result-card {
+            background: #ffffff;
+            border: 2px solid #8b2e2e;
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+            animation: fadeInUp 0.5s ease;
+            display: none;
+        }
+        .gem-badge {
+            display: inline-block;
+            background: #fef0ed;
+            color: #8b2e2e;
+            padding: 6px 14px;
+            border-radius: 20px;
+            margin: 4px;
+            font-size: 14px;
+            border: 1px solid #c05050;
+        }
+    </style>
+</head>
+<body>
+    <div class="star-box">
+        <h2 style="text-align: center; color:#8b2e2e; margin-bottom: 5px;">آزمون مزاج اختری (ابجد صغیر)</h2>
+        <p style="text-align: center; color:#4a3f32; font-size: 16px; margin-bottom: 20px;">
+            نام و نام مادرتان را وارد کنید تا برج، طبع و جواهر متناسب با مزاج اختری شما مشخص شود.
+        </p>
+
+        <div style="background: #fef3f0; border-radius: 14px; padding: 18px; margin-bottom: 25px; border: 1px dashed #c05050;">
+            <p style="font-weight: bold; color:#8b2e2e; margin-bottom: 10px;">&#9656; راهنما:</p>
+            <ul style="list-style: none; padding: 0; margin: 0; font-size: 15px; color: #3d2b20;">
+                <li style="margin-bottom: 6px;">۱. نامی که با آن صدا زده می‌شوید را وارد کنید.</li>
+                <li style="margin-bottom: 6px;">۲. نام مادرتان را بدون القاب و فامیل وارد کنید.</li>
+                <li style="margin-bottom: 6px;">۳. نام‌های دو بخشی: همان بخش رایج را وارد کنید.</li>
+                <li style="margin-bottom: 6px;">۴. موسی و عیسی = موسا و عیسا. محمد = محمد (حرف مشدد یک بار).</li>
+                <li style="margin-bottom: 6px;">۵. «الله» = ا ل ل ه — «الهه» = ا ل ه ه</li>
+            </ul>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="font-weight: bold; color:#8b2e2e; display: block; margin-bottom: 6px;">نام شخص:</label>
+            <input type="text" id="personName" class="input-field" placeholder="مثال: علی، فاطمه، محمد" style="margin-bottom: 15px;">
+            
+            <label style="font-weight: bold; color:#8b2e2e; display: block; margin-bottom: 6px;">نام مادر:</label>
+            <input type="text" id="motherName" class="input-field" placeholder="مثال: زهرا، مریم">
+        </div>
+
+        <button class="calc-btn" onclick="calculate()">محاسبه مزاج اختری</button>
+
+        <div id="resultContainer" class="result-card"></div>
+    </div>
+
+    <script>
+        const abjadSaghir = {
+            'ا':1, 'ب':2, 'پ':2, 'ج':3, 'چ':3, 'د':4, 'ه':5, 'و':6, 'ز':7, 'ژ':7, 'ح':8, 'ط':9,
+            'ی':1, 'ي':1, 'ک':2, 'ك':2, 'گ':2, 'ل':3, 'م':4, 'ن':5, 'س':6, 'ع':7,
+            'ف':8, 'ص':9, 'ق':1, 'ر':2, 'ش':3, 'ت':4, 'ث':5, 'خ':6, 'ذ':7,
+            'ض':8, 'ظ':9, 'غ':1
+        };
+
+        const borouj = [
+            { name: 'حمل',     element: 'آتش', mizaj: 'گرم و خشک', harz: 'پوست آهو', gems: 'یاقوت، گارنت، مرجان، لاجورد، تایگر' },
+            { name: 'ثور',     element: 'خاک', mizaj: 'سرد و خشک', harz: 'فلز', gems: 'زبرجد، زمرد' },
+            { name: 'جوزا',    element: 'هوا', mizaj: 'گرم و تر', harz: 'پوست آهو', gems: 'انواع عقیق، یشم، آکوامارین' },
+            { name: 'سرطان',   element: 'آب', mizaj: 'سرد و تر', harz: 'کاغذ', gems: 'فیروزه، مروارید، سنگ ماه' },
+            { name: 'اسد',     element: 'آتش', mizaj: 'گرم و خشک', harz: 'پوست آهو', gems: 'یاقوت، گارنت، مرجان، لاجورد، تایگر' },
+            { name: 'سنبله',   element: 'خاک', mizaj: 'سرد و خشک', harz: 'فلز', gems: 'زبرجد، زمرد' },
+            { name: 'میزان',   element: 'هوا', mizaj: 'گرم و تر', harz: 'پوست آهو', gems: 'انواع عقیق، یشم، آکوامارین' },
+            { name: 'عقرب',    element: 'آب', mizaj: 'سرد و تر', harz: 'کاغذ', gems: 'فیروزه، مروارید، سنگ ماه' },
+            { name: 'قوس',     element: 'آتش', mizaj: 'گرم و خشک', harz: 'پوست آهو', gems: 'یاقوت، گارنت، مرجان، لاجورد، تایگر' },
+            { name: 'جدی',     element: 'خاک', mizaj: 'سرد و خشک', harz: 'فلز', gems: 'زبرجد، زمرد' },
+            { name: 'دلو',     element: 'هوا', mizaj: 'گرم و تر', harz: 'پوست آهو', gems: 'انواع عقیق، یشم، آکوامارین' },
+            { name: 'حوت',     element: 'آب', mizaj: 'سرد و تر', harz: 'کاغذ', gems: 'فیروزه، مروارید، سنگ ماه' }
+        ];
+
+        function calcAbjad(str) {
+            let sum = 0;
+            for (let ch of str) {
+                if (abjadSaghir[ch]) sum += abjadSaghir[ch];
+            }
+            return sum;
+        }
+
+        function calculate() {
+            const personName = document.getElementById('personName').value.trim();
+            const motherName = document.getElementById('motherName').value.trim();
+            const resultDiv = document.getElementById('resultContainer');
+
+            if (!personName || !motherName) {
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = '<p style="color:#b03a3a;">لطفاً هر دو نام را وارد کنید.</p>';
+                return;
+            }
+
+            const total = calcAbjad(personName) + calcAbjad(motherName);
+            const remainder = total % 12;
+            const borj = borouj[remainder];
+
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                <p style="font-size:18px;">جمع ابجد صغیر: <strong>${total}</strong></p>
+                <p style="font-size:22px; color:#8b2e2e; margin-top:15px; font-weight:bold;">
+                    برج شما: <span style="font-size:26px;">${borj.name}</span>
+                </p>
+                <div style="background:#fef7f5; border-radius:14px; padding:15px; margin-top:15px; text-align:right;">
+                    <p style="margin:8px 0;"><strong>عنصر:</strong> ${borj.element}</p>
+                    <p style="margin:8px 0;"><strong>مزاج:</strong> ${borj.mizaj}</p>
+                    <p style="margin:8px 0;"><strong>سطح نوشتار حرز:</strong> ${borj.harz}</p>
+                    <p style="margin:12px 0 0 0;"><strong>جواهرات مناسب:</strong></p>
+                    <p style="margin:5px 0;">
+                        ${borj.gems.split('،').map(g => `<span class="gem-badge">${g.trim()}</span>`).join(' ')}
+                    </p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
